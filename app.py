@@ -3,7 +3,6 @@ import pandas as pd
 import joblib
 import pickle
 import numpy as np
-from ydata_profiling import ProfileReport
 from sklearn.base import BaseEstimator, TransformerMixin
 
 st.set_page_config(page_title="Predicción de Churn", layout="wide")
@@ -23,6 +22,8 @@ def columnas_categoricas(datos):
 
 class PreparacionTelco(BaseEstimator, TransformerMixin):
     def fit(self, X, y):
+        # Se importa localmente para evitar que Streamlit intente cargar ydata_profiling al iniciar el servidor
+        from ydata_profiling import ProfileReport
         datos = limpiar(X)
         datos['Churn'] = pd.Categorical(np.where(np.asarray(y) == 1, 'Yes', 'No'))
         reporte = ProfileReport(datos, minimal=True,
@@ -54,7 +55,6 @@ class PreparacionTelco(BaseEstimator, TransformerMixin):
 @st.cache_resource
 def cargar_modelo():
     try:
-        # Intentar cargar con pickle primero para evitar errores de BitGenerator de numpy en joblib
         with open('modelo_telco.pkl', 'rb') as f:
             return pickle.load(f)
     except Exception as e1:
