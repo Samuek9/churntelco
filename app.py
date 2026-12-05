@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import joblib
+import pickle
 import numpy as np
 from ydata_profiling import ProfileReport
 from sklearn.base import BaseEstimator, TransformerMixin
@@ -49,10 +50,18 @@ class PreparacionTelco(BaseEstimator, TransformerMixin):
             datos['SeniorCitizen'] = datos['SeniorCitizen'].astype(int)
         return datos
 
-# --- CARGAR RECURSOS ---
+# --- CARGAR RECURSOS CON SOPORTE DE COMPATIBILIDAD ---
 @st.cache_resource
 def cargar_modelo():
-    return joblib.load('modelo_telco.joblib')
+    try:
+        # Intentar cargar con pickle primero para evitar errores de BitGenerator de numpy en joblib
+        with open('modelo_telco.pkl', 'rb') as f:
+            return pickle.load(f)
+    except Exception as e1:
+        try:
+            return joblib.load('modelo_telco.joblib')
+        except Exception as e2:
+            raise Exception(f"Fallo la carga de pickle ({e1}) y joblib ({e2})")
 
 @st.cache_data
 def cargar_datos_drive():
@@ -63,7 +72,7 @@ def cargar_datos_drive():
 try:
     modelo = cargar_modelo()
 except Exception as e:
-    st.error(f"Error crítico al cargar el modelo: {e}. Asegúrate de que 'modelo_telco.joblib' esté subido en el mismo directorio.")
+    st.error(f"Error crítico al cargar el modelo: {e}. Asegúrate de que 'modelo_telco.pkl' o 'modelo_telco.joblib' estén subidos en el mismo directorio.")
     st.stop()
 
 st.title('🔮 Predicción de Abandono de Clientes (Churn)')
