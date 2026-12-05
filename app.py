@@ -17,6 +17,9 @@ def limpiar(X):
         datos[col] = datos[col].astype('category')
     return datos
 
+def columnas_categoricas(datos):
+    return [c for c in datos.select_dtypes(exclude=np.number) if c != 'Contract']
+
 class PreparacionTelco(BaseEstimator, TransformerMixin):
     def fit(self, X, y):
         datos = limpiar(X)
@@ -53,7 +56,6 @@ def cargar_modelo():
 
 @st.cache_data
 def cargar_datos_drive():
-    # ID del archivo de Google Drive compartido por el usuario
     id_archivo = '1-Rj08U2L1sYmSMYUX89-UtUJZ4YFHK3X'
     url = f'https://drive.google.com/uc?export=download&id={id_archivo}'
     return pd.read_csv(url)
