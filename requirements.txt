@@ -1,6 +1,6 @@
 setuptools
-scikit-learn>=1.2.0
-imbalanced-learn
+scikit-learn==1.7.2
+imbalanced-learn==0.14.0
 ydata-profiling
 statsmodels
 pandas
