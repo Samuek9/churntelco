@@ -1,9 +1,6 @@
-setuptools
-scikit-learn==1.7.2
-imbalanced-learn==0.14.0
-statsmodels
-pandas
-numpy>=2.0.0
-matplotlib
 streamlit
-joblib
+pandas==2.2.3
+numpy==2.4.6
+scikit-learn==1.8.0
+joblib==1.6.0
+scipy==1.16.3
